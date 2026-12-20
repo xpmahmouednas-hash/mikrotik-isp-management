@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}الباقات{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">الباقات</h1>
+  <span class="small text-body-secondary">الباقات تُقرأ من الراوتر، أما الأسعار والمدد فتُحفظ محلياً وتُربط باسم الباقة</span>
+</div>
+<div id="profiles-alert" class="alert alert-warning d-none" role="alert"></div>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>الباقة</th><th>السرعة</th><th>مستخدمون متزامنون</th><th>مهلة الجلسة</th><th>مهلة الخمول</th><th>Keepalive</th><th>المشتركون</th><th>السعر</th><th>المدة</th><th></th></tr></thead>
+    <tbody id="profiles-body"><tr><td colspan="10" class="text-center text-body-secondary py-4">جارٍ التحميل…</td></tr></tbody>
+  </table>
+</div></div>
+
+<div class="modal fade" id="priceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="price-form">
+    <div class="modal-header"><h5 class="modal-title">سعر الباقة: <span id="price-name"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+    <div class="modal-body vstack gap-3">
+      <div><label class="form-label">السعر</label><input class="form-control" type="number" name="price" min="0" step="0.01" required></div>
+      <div><label class="form-label">العملة</label><input class="form-control" name="currency" maxlength="8" dir="ltr" required></div>
+      <div><label class="form-label">مدة الاشتراك (بالأيام)</label><input class="form-control" type="number" name="duration_days" min="1" max="3650" value="30" required></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" type="submit">حفظ</button></div>
+  </form></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/profiles.js') }}"></script>{% endblock %}

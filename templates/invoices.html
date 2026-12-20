@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}الفواتير{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">الفواتير</h1>
+  <button class="btn btn-primary btn-sm need-operator" id="add-invoice" type="button"><i class="bi bi-plus-lg"></i> فاتورة جديدة</button>
+</div>
+<div class="card mb-3"><div class="card-body row g-2">
+  <div class="col-md-8"><input id="search" class="form-control" type="search" placeholder="بحث برقم الفاتورة أو المستخدم أو العميل"></div>
+  <div class="col-md-4"><select id="status" class="form-select"><option value="">كل الحالات</option><option value="unpaid">غير مدفوعة</option><option value="partial">مدفوعة جزئياً</option><option value="paid">مدفوعة</option><option value="void">ملغاة</option></select></div>
+</div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>المستخدم</th><th>العميل</th><th>الباقة</th><th>السعر</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th></th></tr></thead>
+  <tbody id="inv-body"><tr><td colspan="10" class="text-center text-body-secondary py-4">جارٍ التحميل…</td></tr></tbody>
+</table></div></div>
+
+<div class="modal fade" id="invoiceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="invoice-form">
+    <div class="modal-header"><h5 class="modal-title">فاتورة جديدة</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+    <div class="modal-body vstack gap-3">
+      <div><label class="form-label">اسم المستخدم</label><input class="form-control" name="username" required maxlength="64"></div>
+      <div><label class="form-label">اسم العميل</label><input class="form-control" name="customer_name" maxlength="120"></div>
+      <div><label class="form-label">الباقة</label><select class="form-select" name="profile_name"><option value="">بدون باقة</option></select></div>
+      <div><label class="form-label">السعر</label><input class="form-control" type="number" name="price" min="0" step="0.01" required></div>
+      <div><label class="form-label">ملاحظات</label><input class="form-control" name="notes" maxlength="500"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" type="submit">إنشاء</button></div>
+  </form></div>
+</div>
+
+<div class="modal fade" id="payModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="pay-form">
+    <div class="modal-header"><h5 class="modal-title">دفعة على الفاتورة <span id="pay-number"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+    <div class="modal-body vstack gap-3">
+      <div><label class="form-label">المبلغ (المتبقي: <span id="pay-remaining"></span>)</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
+      <div><label class="form-label">الطريقة</label><select class="form-select" name="method"><option value="cash">نقداً</option><option value="transfer">تحويل</option><option value="card">بطاقة</option><option value="other">أخرى</option></select></div>
+      <div><label class="form-label">ملاحظات</label><input class="form-control" name="notes" maxlength="500"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" type="submit">حفظ الدفعة</button></div>
+  </form></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/invoices.js') }}"></script>{% endblock %}

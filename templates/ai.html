@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}تحليل الشبكة بالذكاء الاصطناعي{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">تحليل الشبكة بالذكاء الاصطناعي</h1>
+  <button id="analyze" class="btn btn-primary need-operator" type="button"><i class="bi bi-stars"></i> تحليل الشبكة بالذكاء الاصطناعي</button>
+</div>
+<div class="alert alert-info small">
+  يُرسل ملخص مجمّع فقط (حمل المعالج والذاكرة وأعداد المستخدمين والاستهلاك وإحصاءات السجلات). لا تُرسل كلمات المرور ولا بيانات اتصال الراوتر ولا عناوين IP أو MAC.
+  الذكاء الاصطناعي للقراءة والتحليل فقط ولا يغيّر أي إعداد على الراوتر.
+</div>
+<div id="ai-alert" class="alert alert-danger d-none" role="alert"></div>
+<div class="card mb-3 d-none" id="ai-result-card">
+  <div class="card-header d-flex justify-content-between"><span>التقرير الأحدث</span><small class="text-body-secondary" id="ai-meta"></small></div>
+  <div class="card-body"><div id="ai-report" class="report-text"></div></div>
+</div>
+<div class="card"><div class="card-header">التقارير السابقة</div>
+  <div class="list-group list-group-flush" id="ai-history"><div class="list-group-item text-body-secondary">لا توجد تقارير بعد</div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/ai.js') }}"></script>{% endblock %}

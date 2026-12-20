@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}المستخدمون{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">المستخدمون</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary btn-sm need-operator" id="add-user" type="button"><i class="bi bi-person-plus"></i> إضافة مستخدم</button>
+    <div class="btn-group btn-group-sm">
+      <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" type="button"><i class="bi bi-download"></i> تصدير</button>
+      <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="/api/hotspot/users/export?format=xlsx">Excel (xlsx)</a></li>
+        <li><a class="dropdown-item" href="/api/hotspot/users/export?format=csv">CSV</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-3"><div class="card-body row g-2">
+  <div class="col-md-6"><input id="search" class="form-control" type="search" placeholder="بحث بالاسم أو العميل أو MAC أو IP (عربي أو إنجليزي)"></div>
+  <div class="col-md-3">
+    <select id="status-filter" class="form-select">
+      <option value="">كل الحالات</option><option value="active">نشط</option><option value="offline">غير متصل</option>
+      <option value="near_expiry">قارب على الانتهاء</option><option value="expired">منتهي</option><option value="disabled">معطّل</option>
+    </select>
+  </div>
+  <div class="col-md-3 text-md-start small text-body-secondary align-self-center">عدد النتائج: <span id="count">0</span> · المصدر: الراوتر وقاعدة البيانات</div>
+</div></div>
+
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr>
+      <th>المستخدم</th><th>الباقة</th><th>الحالة</th><th>MAC / IP</th><th>رفع / تحميل</th>
+      <th>الإجمالي</th><th>مدة الاتصال</th><th>انتهاء الاشتراك</th><th>السعر</th><th></th>
+    </tr></thead>
+    <tbody id="users-body"><tr><td colspan="10" class="text-center text-body-secondary py-4">جارٍ التحميل…</td></tr></tbody>
+  </table>
+</div></div>
+
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><form class="modal-content" id="user-form" autocomplete="off">
+    <div class="modal-header"><h5 class="modal-title" id="user-modal-title">إضافة مستخدم</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-md-6"><label class="form-label">اسم المستخدم</label><input class="form-control" name="username" required maxlength="64"></div>
+      <div class="col-md-6"><label class="form-label" id="pw-label">كلمة المرور</label><input class="form-control" name="password" maxlength="64" autocomplete="new-password"></div>
+      <div class="col-md-6"><label class="form-label">الباقة</label><select class="form-select" name="profile" required></select><div class="form-text" id="profile-hint"></div></div>
+      <div class="col-md-6"><label class="form-label">ربط بعنوان MAC (اختياري)</label><input class="form-control" name="mac_address" placeholder="AA:BB:CC:DD:EE:FF" dir="ltr"></div>
+      <div class="col-md-6"><label class="form-label">اسم العميل</label><input class="form-control" name="customer_name" maxlength="120"></div>
+      <div class="col-md-6"><label class="form-label">الهاتف</label><input class="form-control" name="phone" maxlength="40" dir="ltr"></div>
+      <div class="col-md-6"><label class="form-label">ملاحظة (على الراوتر)</label><input class="form-control" name="comment" maxlength="200"></div>
+      <div class="col-md-6"><label class="form-label">ملاحظات العميل (محلية)</label><input class="form-control" name="notes" maxlength="500"></div>
+      <div class="col-12" id="subscribe-box"><hr class="mt-0">
+        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="subscribe" id="subscribe"><label class="form-check-label" for="subscribe">بدء اشتراك وإصدار فاتورة</label></div>
+        <div class="row g-3" id="pay-fields">
+          <div class="col-md-6"><label class="form-label">المبلغ المدفوع الآن</label><input class="form-control" type="number" name="paid_amount" min="0" step="0.01" value="0"></div>
+          <div class="col-md-6"><label class="form-label">طريقة الدفع</label><select class="form-select" name="payment_method"><option value="cash">نقداً</option><option value="transfer">تحويل</option><option value="card">بطاقة</option><option value="other">أخرى</option></select></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-primary" type="submit">حفظ</button></div>
+  </form></div>
+</div>
+
+<div class="modal fade" id="renewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="renew-form">
+    <div class="modal-header"><h5 class="modal-title">تجديد اشتراك <span id="renew-name"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+    <div class="modal-body vstack gap-3">
+      <div><label class="form-label">الباقة</label><select class="form-select" name="profile" required></select><div class="form-text" id="renew-hint"></div></div>
+      <div><label class="form-label">المبلغ المدفوع الآن</label><input class="form-control" type="number" name="paid_amount" min="0" step="0.01" value="0"></div>
+      <div><label class="form-label">طريقة الدفع</label><select class="form-select" name="payment_method"><option value="cash">نقداً</option><option value="transfer">تحويل</option><option value="card">بطاقة</option><option value="other">أخرى</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-success" type="submit">تجديد</button></div>
+  </form></div>
+</div>
+
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">تفاصيل المستخدم</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+    <div class="modal-body"><dl class="row small mb-0" id="details-body"></dl>
+      <div class="mt-3 need-admin"><button class="btn btn-outline-warning btn-sm" id="reveal-pw" type="button"><i class="bi bi-eye"></i> إظهار كلمة المرور (يُسجَّل في سجل العمليات)</button>
+      <code class="ms-2 d-none" id="pw-value" dir="ltr"></code></div></div>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/users.js') }}"></script>{% endblock %}

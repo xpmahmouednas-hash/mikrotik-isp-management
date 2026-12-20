@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">لوحة التحكم</h1>
+  <button id="refresh-now" class="btn btn-sm btn-outline-primary" type="button"><i class="bi bi-arrow-clockwise"></i> تحديث الآن</button>
+</div>
+
+<div id="router-alert" class="alert alert-warning d-none" role="alert"></div>
+
+<div class="row g-3 mb-3" id="stat-cards">
+  {% for key, icon, label, color in [
+    ('users_total', 'bi-people', 'إجمالي مستخدمي الهوت سبوت', 'primary'),
+    ('users_online', 'bi-wifi', 'المتصلون الآن', 'success'),
+    ('users_offline', 'bi-wifi-off', 'غير المتصلين', 'secondary'),
+    ('expired_accounts', 'bi-calendar-x', 'الحسابات المنتهية', 'danger'),
+    ('profiles_count', 'bi-box-seam', 'الباقات المتاحة', 'info'),
+    ('revenue', 'bi-cash-stack', 'إجمالي الإيرادات المسجلة', 'warning'),
+    ('total_bytes', 'bi-hdd-network', 'إجمالي استهلاك البيانات', 'primary'),
+    ('router_state', 'bi-router', 'حالة اتصال الراوتر', 'secondary'),
+  ] %}
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card h-100 border-{{ color }}-subtle">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="text-body-secondary small">{{ label }}</div>
+          <i class="bi {{ icon }} text-{{ color }} fs-4"></i>
+        </div>
+        <div class="stat-value" id="stat-{{ key }}">—</div>
+        <div class="stat-source small text-body-secondary" id="src-{{ key }}"></div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-header">حالة المستخدمين</div>
+      <div class="card-body"><div class="chart-box"><canvas id="chart-users" aria-label="رسم حالة المستخدمين" role="img"></canvas></div></div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-header">الإيرادات خلال 7 أيام <small class="text-body-secondary">(قاعدة البيانات)</small></div>
+      <div class="card-body"><div class="chart-box"><canvas id="chart-revenue" aria-label="رسم الإيرادات" role="img"></canvas></div></div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-header">المعالج والذاكرة <small class="text-body-secondary">(منذ فتح الصفحة)</small></div>
+      <div class="card-body"><div class="chart-box"><canvas id="chart-load" aria-label="رسم الحمل" role="img"></canvas></div></div></div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header">معلومات الراوتر <small class="text-body-secondary">(المصدر: الراوتر مباشرة)</small></div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <dl class="row mb-0 small">
+          <dt class="col-5">اسم الراوتر</dt><dd class="col-7" id="r-identity">—</dd>
+          <dt class="col-5">إصدار RouterOS</dt><dd class="col-7" id="r-version">—</dd>
+          <dt class="col-5">الجهاز</dt><dd class="col-7" id="r-board">—</dd>
+          <dt class="col-5">مدة التشغيل</dt><dd class="col-7" id="r-uptime">—</dd>
+          <dt class="col-5">زمن الاستجابة</dt><dd class="col-7" id="r-latency">—</dd>
+        </dl>
+      </div>
+      <div class="col-md-6">
+        <div class="small mb-1">المعالج <span id="r-cpu-text"></span></div>
+        <div class="progress mb-3" role="progressbar" aria-label="المعالج"><div class="progress-bar" id="r-cpu-bar" style="width:0%"></div></div>
+        <div class="small mb-1">الذاكرة المستخدمة <span id="r-mem-text"></span></div>
+        <div class="progress" role="progressbar" aria-label="الذاكرة"><div class="progress-bar bg-info" id="r-mem-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block vendor %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

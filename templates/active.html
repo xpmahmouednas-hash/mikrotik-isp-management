@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}المتصلون الآن{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">المتصلون الآن</h1>
+  <span class="small text-body-secondary">المصدر: الراوتر · إجمالي الاستهلاك: <strong id="total-usage">—</strong></span>
+</div>
+<div class="card mb-3"><div class="card-body">
+  <input id="search" class="form-control" type="search" placeholder="بحث بالمستخدم أو IP أو MAC">
+</div></div>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>المستخدم</th><th>IP</th><th>MAC</th><th>الخادم</th><th>وقت الدخول <small class="text-body-secondary">(محسوب)</small></th><th>مدة الاتصال</th><th>رفع</th><th>تحميل</th><th>الإجمالي</th><th></th></tr></thead>
+    <tbody id="active-body"><tr><td colspan="10" class="text-center text-body-secondary py-4">جارٍ التحميل…</td></tr></tbody>
+  </table>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/active.js') }}"></script>{% endblock %}

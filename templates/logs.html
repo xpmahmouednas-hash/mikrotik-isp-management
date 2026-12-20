@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}السجلات{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">السجلات</h1>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-router" type="button">سجلات الراوتر</button></li>
+  <li class="nav-item need-admin"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-activity" type="button" id="activity-tab">سجل العمليات الإدارية</button></li>
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tab-router">
+    <div class="card mb-3"><div class="card-body row g-2 align-items-center">
+      <div class="col-md-3"><select id="severity" class="form-select"><option value="">كل المستويات</option><option value="critical">حرج</option><option value="error">خطأ</option><option value="warning">تحذير</option><option value="info">معلومات</option></select></div>
+      <div class="col-md-3"><select id="category" class="form-select"><option value="">كل الأنواع</option><option value="login">تسجيل دخول المستخدمين</option><option value="connection">انقطاع/اتصال</option><option value="security">أحداث أمنية</option><option value="general">عامة</option></select></div>
+      <div class="col-md-2"><select id="limit" class="form-select"><option value="50">آخر 50</option><option value="100" selected>آخر 100</option><option value="200">آخر 200</option></select></div>
+      <div class="col-md-4 small" id="severity-counts"></div>
+    </div></div>
+    <div class="card"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th>التاريخ</th><th>الوقت</th><th>النوع</th><th>الرسالة</th><th>المستوى</th></tr></thead>
+      <tbody id="log-body"><tr><td colspan="5" class="text-center text-body-secondary py-4">جارٍ التحميل…</td></tr></tbody>
+    </table></div></div>
+  </div>
+  <div class="tab-pane fade" id="tab-activity">
+    <div class="card"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th>الوقت</th><th>المشرف</th><th>العملية</th><th>الهدف</th><th>التفاصيل</th><th>IP</th></tr></thead>
+      <tbody id="activity-body"></tbody>
+    </table></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/logs.js') }}"></script>{% endblock %}

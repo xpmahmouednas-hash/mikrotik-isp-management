@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}الإعدادات{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">الإعدادات</h1>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-router" type="button">الراوتر</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-alerts" type="button">التنبيهات</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-general" type="button">العملة والذكاء الاصطناعي</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-backup" type="button">النسخ الاحتياطي</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-admins" type="button">المشرفون</button></li>
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tab-router">
+    <form id="router-form" class="card card-body" autocomplete="off">
+      <div class="alert alert-secondary small">استخدم حساباً على الراوتر بصلاحيات محدودة (read, write, api) وليس حساب admin الكامل. لا تفتح منفذ الـ API للإنترنت العام.</div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">عنوان IP للراوتر</label><input class="form-control" name="host" required dir="ltr" placeholder="192.168.88.1"></div>
+        <div class="col-md-3"><label class="form-label">منفذ API</label><input class="form-control" type="number" name="port" min="1" max="65535" value="8728" dir="ltr"></div>
+        <div class="col-md-3"><label class="form-label">مهلة الاتصال (ثانية)</label><input class="form-control" type="number" name="timeout" min="2" max="60" value="8"></div>
+        <div class="col-md-6"><label class="form-label">اسم مستخدم الراوتر</label><input class="form-control" name="username" required dir="ltr" autocomplete="off"></div>
+        <div class="col-md-6"><label class="form-label">كلمة المرور <span class="text-body-secondary small" id="router-pw-hint"></span></label><input class="form-control" type="password" name="password" dir="ltr" autocomplete="new-password"></div>
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="use_ssl" id="use_ssl"><label class="form-check-label" for="use_ssl">استخدام API-SSL (المنفذ 8729)</label></div></div>
+        <div class="col-12 d-none" id="ssl-opts">
+          <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="ssl_verify" id="ssl_verify" checked><label class="form-check-label" for="ssl_verify">التحقق من شهادة TLS (موصى به)</label></div>
+          <label class="form-label">مسار ملف شهادة CA (اختياري)</label><input class="form-control" name="ca_file" dir="ltr" placeholder="C:\certs\router-ca.pem">
+          <div class="form-text">يتطلب التحقق شهادة مُعيَّنة على خدمة api-ssl في الراوتر. إيقاف التحقق يعرّض الاتصال لهجمات الوسيط.</div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-3"><button class="btn btn-outline-primary" type="button" id="test-router"><i class="bi bi-plug"></i> اختبار الاتصال</button><button class="btn btn-primary" type="submit">حفظ</button></div>
+      <div id="router-result" class="mt-3"></div>
+    </form>
+  </div>
+
+  <div class="tab-pane fade" id="tab-alerts">
+    <form id="alerts-form" class="card card-body" autocomplete="off">
+      <h2 class="h6">تيليجرام</h2>
+      <div class="row g-3 mb-3">
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="tg_enabled" id="tg_enabled"><label class="form-check-label" for="tg_enabled">تفعيل تنبيهات تيليجرام</label></div></div>
+        <div class="col-md-6"><label class="form-label">رمز البوت <span class="small text-body-secondary" id="tg-hint"></span></label><input class="form-control" type="password" name="tg_token" dir="ltr" autocomplete="new-password"></div>
+        <div class="col-md-6"><label class="form-label">معرّف المحادثة (Chat ID)</label><input class="form-control" name="tg_chat_id" dir="ltr"></div>
+      </div>
+      <h2 class="h6">البريد الإلكتروني (SMTP)</h2>
+      <div class="row g-3 mb-3">
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="smtp_enabled" id="smtp_enabled"><label class="form-check-label" for="smtp_enabled">تفعيل تنبيهات البريد</label></div></div>
+        <div class="col-md-5"><label class="form-label">خادم SMTP</label><input class="form-control" name="smtp_host" dir="ltr"></div>
+        <div class="col-md-2"><label class="form-label">المنفذ</label><input class="form-control" type="number" name="smtp_port" dir="ltr"></div>
+        <div class="col-md-5"><label class="form-label">التشفير</label><select class="form-select" name="smtp_security"><option value="starttls">STARTTLS</option><option value="ssl">SSL/TLS</option><option value="none">بدون</option></select></div>
+        <div class="col-md-6"><label class="form-label">اسم المستخدم</label><input class="form-control" name="smtp_user" dir="ltr" autocomplete="off"></div>
+        <div class="col-md-6"><label class="form-label">كلمة المرور <span class="small text-body-secondary" id="smtp-hint"></span></label><input class="form-control" type="password" name="smtp_password" dir="ltr" autocomplete="new-password"></div>
+        <div class="col-md-6"><label class="form-label">بريد المرسل</label><input class="form-control" name="smtp_from" dir="ltr"></div>
+        <div class="col-md-6"><label class="form-label">بريد المستلم</label><input class="form-control" name="smtp_to" dir="ltr"></div>
+      </div>
+      <h2 class="h6">أنواع التنبيهات والحدود</h2>
+      <div class="row g-3 mb-3">
+        <div class="col-12" id="alert-kinds"></div>
+        <div class="col-md-3"><label class="form-label">حد المعالج %</label><input class="form-control" type="number" name="cpu_threshold" min="1" max="100"></div>
+        <div class="col-md-3"><label class="form-label">حد الذاكرة الحرة %</label><input class="form-control" type="number" name="mem_free_pct" min="1" max="90"></div>
+        <div class="col-md-3"><label class="form-label">أقصى متصلين (0 = معطّل)</label><input class="form-control" type="number" name="max_active" min="0"></div>
+        <div class="col-md-3"><label class="form-label">أيام التنبيه قبل الانتهاء</label><input class="form-control" type="number" name="near_expiry_days" min="1" max="60"></div>
+        <div class="col-md-3"><label class="form-label">حد أخطاء السجلات</label><input class="form-control" type="number" name="log_error_threshold" min="1" max="100"></div>
+      </div>
+      <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">حفظ</button><button class="btn btn-outline-secondary" type="button" id="test-alerts">إرسال رسالة اختبار</button></div>
+      <div id="alerts-result" class="mt-3 small"></div>
+    </form>
+  </div>
+
+  <div class="tab-pane fade" id="tab-general">
+    <form id="general-form" class="card card-body">
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">العملة الافتراضية</label><input class="form-control" name="currency" maxlength="8" dir="ltr" required><div class="form-text">مثال: EGP للجنيه المصري</div></div>
+        <div class="col-md-4"><label class="form-label">نموذج الذكاء الاصطناعي</label><input class="form-control" name="ai_model" dir="ltr"></div>
+        <div class="col-md-4"><label class="form-label">مفتاح OpenAI</label><div class="form-control-plaintext" id="ai-key-state">—</div><div class="form-text">يُضبط في ملف .env فقط (OPENAI_API_KEY)</div></div>
+      </div>
+      <div class="mt-3"><button class="btn btn-primary" type="submit">حفظ</button></div>
+    </form>
+  </div>
+
+  <div class="tab-pane fade" id="tab-backup">
+    <div class="card card-body mb-3">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <button class="btn btn-primary" id="make-backup" type="button"><i class="bi bi-database-down"></i> إنشاء نسخة احتياطية الآن</button>
+        <form id="restore-upload" class="d-flex gap-2 ms-auto"><input class="form-control form-control-sm" type="file" name="file" accept=".db" required><button class="btn btn-outline-danger btn-sm" type="submit">استعادة من ملف</button></form>
+      </div>
+      <div class="form-text mt-2">قبل أي استعادة تُنشأ نسخة أمان تلقائية من البيانات الحالية. النسخ تُحفظ في مجلد backups.</div>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>الملف</th><th>الحجم</th><th>التاريخ</th><th></th></tr></thead><tbody id="backup-body"></tbody></table></div></div>
+  </div>
+
+  <div class="tab-pane fade" id="tab-admins">
+    <form id="admin-form" class="card card-body mb-3" autocomplete="off">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label">اسم المستخدم</label><input class="form-control" name="username" required></div>
+        <div class="col-md-3"><label class="form-label">كلمة المرور</label><input class="form-control" type="password" name="password" required minlength="8" autocomplete="new-password"></div>
+        <div class="col-md-3"><label class="form-label">الدور</label><select class="form-select" name="role"><option value="viewer">مشاهد</option><option value="operator">مشغّل</option><option value="admin">مدير</option></select></div>
+        <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">إضافة مشرف</button></div>
+      </div>
+      <div class="form-text mt-2">المشاهد: قراءة فقط · المشغّل: إدارة المستخدمين والفواتير · المدير: كل شيء بما فيه الإعدادات وإظهار كلمات المرور.</div>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>المستخدم</th><th>الدور</th><th>الحالة</th><th>أُنشئ</th><th></th></tr></thead><tbody id="admins-body"></tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/settings.js') }}"></script>{% endblock %}

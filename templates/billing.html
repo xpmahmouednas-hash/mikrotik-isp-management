@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}المدفوعات والتقارير{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">المدفوعات والاشتراكات والتقارير</h1>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary btn-sm need-operator" id="sync-now" type="button"><i class="bi bi-arrow-repeat"></i> مزامنة الانتهاء الآن</button>
+    <button class="btn btn-primary btn-sm need-operator" id="add-payment" type="button"><i class="bi bi-plus-lg"></i> تسجيل دفعة</button>
+  </div>
+</div>
+
+<ul class="nav nav-tabs mb-3" id="billing-tabs" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-payments" type="button">المدفوعات</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-subs" type="button" id="subs-tab-btn">الاشتراكات</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button">التقارير</button></li>
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tab-payments">
+    <input id="pay-search" class="form-control mb-3" type="search" placeholder="بحث باسم المستخدم أو رقم الفاتورة">
+    <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>#</th><th>التاريخ</th><th>المستخدم</th><th>الفاتورة</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th><th>بواسطة</th></tr></thead>
+      <tbody id="pay-body"></tbody></table></div></div>
+  </div>
+
+  <div class="tab-pane fade" id="tab-subs">
+    <div class="row g-2 mb-3">
+      <div class="col-md-8"><input id="subs-search" class="form-control" type="search" placeholder="بحث باسم المستخدم أو العميل"></div>
+      <div class="col-md-4"><select id="subs-status" class="form-select"><option value="">كل الحالات</option><option value="active">ساري</option><option value="expired">منتهي</option><option value="replaced">مستبدل بتجديد</option><option value="cancelled">ملغي</option></select></div>
+    </div>
+    <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>المستخدم</th><th>العميل</th><th>الباقة</th><th>النوع</th><th>البداية</th><th>الانتهاء</th><th>السعر</th><th>الحالة</th></tr></thead>
+      <tbody id="subs-body"></tbody></table></div></div>
+  </div>
+
+  <div class="tab-pane fade" id="tab-reports">
+    <div class="row g-3 mb-3" id="report-cards"></div>
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="card h-100"><div class="card-header">الإيرادات اليومية (آخر 30 يوماً)</div>
+        <div class="card-body"><div class="chart-box"><canvas id="chart-daily" role="img" aria-label="الإيرادات اليومية"></canvas></div></div></div></div>
+      <div class="col-lg-6"><div class="card h-100"><div class="card-header">الإيرادات الشهرية (آخر 12 شهراً)</div>
+        <div class="card-body"><div class="chart-box"><canvas id="chart-monthly" role="img" aria-label="الإيرادات الشهرية"></canvas></div></div></div></div>
+      <div class="col-12"><div class="card"><div class="card-header">الإيرادات السنوية</div>
+        <div class="table-responsive"><table class="table mb-0"><thead><tr><th>السنة</th><th>عدد الدفعات</th><th>الإجمالي</th></tr></thead><tbody id="yearly-body"></tbody></table></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="payment-form">
+    <div class="modal-header"><h5 class="modal-title">تسجيل دفعة</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+    <div class="modal-body vstack gap-3">
+      <div><label class="form-label">الفاتورة (اختياري)</label><select class="form-select" name="invoice_id"><option value="">دفعة بدون فاتورة</option></select></div>
+      <div id="pay-user-box"><label class="form-label">اسم المستخدم</label><input class="form-control" name="username" maxlength="64"></div>
+      <div><label class="form-label">المبلغ</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
+      <div><label class="form-label">الطريقة</label><select class="form-select" name="method"><option value="cash">نقداً</option><option value="transfer">تحويل</option><option value="card">بطاقة</option><option value="other">أخرى</option></select></div>
+      <div><label class="form-label">ملاحظات</label><input class="form-control" name="notes" maxlength="500"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" type="submit">حفظ الدفعة</button></div>
+  </form></div>
+</div>
+{% endblock %}
+{% block vendor %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/billing.js') }}"></script>{% endblock %}

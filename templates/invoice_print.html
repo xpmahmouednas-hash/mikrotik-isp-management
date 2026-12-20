@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فاتورة {{ inv.number }}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="print-page">
+  <div class="print-actions no-print">
+    <a href="/invoices">رجوع</a>
+    <span>للحفظ كملف PDF: اضغط طباعة ثم اختر «حفظ بتنسيق PDF»</span>
+    <button type="button" id="print-btn">طباعة / PDF</button>
+  </div>
+  <article class="invoice-sheet">
+    <header>
+      <h1>فاتورة</h1>
+      <div class="meta"><div>رقم الفاتورة: <strong dir="ltr">{{ inv.number }}</strong></div>
+      <div>تاريخ الإصدار: {{ inv.issue_date }}</div>
+      <div>الحالة: {{ {'unpaid': 'غير مدفوعة', 'partial': 'مدفوعة جزئياً', 'paid': 'مدفوعة', 'void': 'ملغاة'}[inv.status] }}</div></div>
+    </header>
+    <section class="parties">
+      <div>العميل: <strong>{{ inv.customer_name or '—' }}</strong></div>
+      <div>اسم المستخدم: <strong dir="ltr">{{ inv.username }}</strong></div>
+    </section>
+    <table>
+      <thead><tr><th>البند</th><th>السعر</th></tr></thead>
+      <tbody><tr><td>اشتراك إنترنت {{ ('— باقة ' ~ inv.profile_name) if inv.profile_name else '' }}</td><td>{{ '%.2f'|format(inv.price) }} {{ currency }}</td></tr></tbody>
+      <tfoot>
+        <tr><td>المدفوع</td><td>{{ '%.2f'|format(inv.paid) }} {{ currency }}</td></tr>
+        <tr><td>المتبقي</td><td>{{ '%.2f'|format(inv.remaining) }} {{ currency }}</td></tr>
+      </tfoot>
+    </table>
+    {% if inv.payments %}
+    <h2>الدفعات</h2>
+    <table><thead><tr><th>التاريخ</th><th>الطريقة</th><th>المبلغ</th></tr></thead><tbody>
+      {% for p in inv.payments %}<tr><td>{{ p.paid_at }}</td><td>{{ {'cash': 'نقداً', 'transfer': 'تحويل', 'card': 'بطاقة', 'other': 'أخرى'}[p.method] }}</td><td>{{ '%.2f'|format(p.amount) }} {{ currency }}</td></tr>{% endfor %}
+    </tbody></table>
+    {% endif %}
+    {% if inv.notes %}<p class="notes">ملاحظات: {{ inv.notes }}</p>{% endif %}
+  </article>
+  <script src="{{ url_for('static', filename='js/print.js') }}"></script>
+</body>
+</html>

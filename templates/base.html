@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}لوحة التحكم{% endblock %} | إدارة الهوت سبوت</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body data-role="{{ user.role if user else 'viewer' }}" data-currency="{{ currency }}">
+{% set nav = [
+  ('/', 'bi-speedometer2', 'لوحة التحكم', 'viewer'),
+  ('/users', 'bi-people', 'المستخدمون', 'viewer'),
+  ('/profiles', 'bi-box-seam', 'الباقات', 'viewer'),
+  ('/active', 'bi-broadcast', 'المتصلون الآن', 'viewer'),
+  ('/billing?tab=subscriptions', 'bi-calendar-check', 'إدارة الاشتراكات', 'viewer'),
+  ('/invoices', 'bi-receipt', 'الفواتير', 'viewer'),
+  ('/billing', 'bi-cash-coin', 'المدفوعات والتقارير', 'viewer'),
+  ('/logs', 'bi-journal-text', 'السجلات', 'viewer'),
+  ('/ai', 'bi-stars', 'تحليل الشبكة بالذكاء الاصطناعي', 'viewer'),
+  ('/settings', 'bi-gear', 'الإعدادات', 'admin'),
+] %}
+<div class="app-shell">
+  <aside id="sidebar" class="sidebar">
+    <div class="brand"><i class="bi bi-wifi"></i><span>إدارة الهوت سبوت</span></div>
+    <nav class="nav flex-column">
+      {% for href, icon, label, role in nav %}
+        {% if role == 'viewer' or (user and user.role == 'admin') %}
+        <a class="nav-link {% if request.full_path.rstrip('?') == href or (href == '/' and request.path == '/') or (href != '/' and '?' not in href and request.path == href and not (request.path == '/billing' and request.args.get('tab') == 'subscriptions')) %}active{% endif %}"
+           href="{{ href }}"><i class="bi {{ icon }}"></i><span>{{ label }}</span></a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button id="sidebar-toggle" class="btn btn-sm btn-outline-secondary" type="button" aria-label="القائمة"><i class="bi bi-list"></i></button>
+      <span id="router-badge" class="badge text-bg-secondary"><i class="bi bi-hdd-network"></i> الراوتر: جارٍ الفحص</span>
+      <span class="text-body-secondary small d-none d-md-inline">آخر تحديث: <span id="last-update">—</span></span>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary position-relative" data-bs-toggle="dropdown" data-bs-auto-close="outside" type="button" aria-label="التنبيهات">
+            <i class="bi bi-bell"></i>
+            <span id="notif-count" class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger d-none">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end p-0 notif-menu">
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+              <strong>التنبيهات</strong>
+              <button id="notif-read" class="btn btn-link btn-sm p-0" type="button">تعليم الكل كمقروء</button>
+            </div>
+            <div id="notif-list" class="list-group list-group-flush"></div>
+          </div>
+        </div>
+        <button id="theme-toggle" class="btn btn-sm btn-outline-secondary" type="button" aria-label="تبديل الوضع"><i class="bi bi-moon-stars"></i></button>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" type="button"><i class="bi bi-person-circle"></i> <span class="d-none d-sm-inline">{{ user.username if user else '' }}</span></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><button class="dropdown-item" type="button" id="open-password"><i class="bi bi-key"></i> تغيير كلمة المرور</button></li>
+            <li>
+              <form method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i> تسجيل الخروج</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<div id="toasts" class="toast-container position-fixed bottom-0 start-0 p-3"></div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-body" id="confirm-text"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+      <button type="button" class="btn btn-danger" id="confirm-ok">تأكيد</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="password-form">
+    <div class="modal-header"><h5 class="modal-title">تغيير كلمة المرور</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+    <div class="modal-body vstack gap-3">
+      <div><label class="form-label">كلمة المرور الحالية</label><input class="form-control" type="password" name="current" required autocomplete="current-password"></div>
+      <div><label class="form-label">كلمة المرور الجديدة (8 أحرف على الأقل)</label><input class="form-control" type="password" name="new" required minlength="8" autocomplete="new-password"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" type="submit">حفظ</button></div>
+  </form></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block vendor %}{% endblock %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
