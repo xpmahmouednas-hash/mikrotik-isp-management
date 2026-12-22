@@ -94,7 +94,11 @@
   });
   generalForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    try { await App.api('/api/settings/ai', { method: 'PUT', body: App.formData(generalForm) }); generalForm.elements.api_key.value = ''; await loadAISettings(); App.ok('تم حفظ إعدادات الذكاء الاصطناعي'); }
+    try {
+      await App.api('/api/notifications/settings', { method: 'PUT', body: { currency: generalForm.elements.currency.value } });
+      await App.api('/api/settings/ai', { method: 'PUT', body: { api_key: generalForm.elements.api_key.value, model: generalForm.elements.ai_model.value } });
+      generalForm.elements.api_key.value = ''; await loadAISettings(); App.ok('تم حفظ العملة وإعدادات الذكاء الاصطناعي');
+    }
     catch (e) { App.fail(e); }
   });
 
