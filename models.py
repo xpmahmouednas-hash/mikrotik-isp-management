@@ -182,6 +182,7 @@ CREATE TABLE app_settings (
 );
 """,
     ),
+    (2, "ALTER TABLE admin_users ADD COLUMN avatar_path TEXT NOT NULL DEFAULT '';"),
 ]
 
 
