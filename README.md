@@ -52,6 +52,13 @@
 ## الأمان
 تجزئة كلمات المرور، حماية CSRF، ترويسات أمنية وCSP، تحديد معدل الطلبات والدخول، تشفير بيانات الاعتماد، استعلامات مهيأة (لا حقن SQL)، تهريب مخرجات الواجهة، تعقيم خلايا CSV/Excel، تسجيل العمليات الإدارية، وعدم وجود أي واجهة لتنفيذ أوامر RouterOS حرة. للنشر على VPS ضع النظام خلف HTTPS (Nginx/Caddy) واضبط `SESSION_COOKIE_SECURE=true`، ولا تفتح منفذ API الراوتر للإنترنت.
 
+## المزامنة المحلية والنشر على Ubuntu
+- لمزامنة الراوتر من شبكة محلية إلى الخادم دون اتصال RouterOS صادر من PythonAnywhere، اتبع [دليل الوكيل المحلي](README_AGENT.md). الوكيل يرسل ملخصًا مصادقًا عليه عبر HTTPS، ومسار الاستقبال يحفظه في JSON مستقل عن قاعدة بيانات التطبيق.
+- يتضمن `deploy/install-ubuntu.sh` إعدادًا أوليًا لخادم Ubuntu VM باستخدام Waitress وsystemd وCaddy/HTTPS وSQLite على `/var/lib/mikrotik-isp` مع نسخ احتياطي يومي.
+- وجّه سجل DNS من نوع A إلى الخادم، واسمح فقط بـSSH المقيّد حسب الحاجة وTCP 80/443. شغّل من جذر المشروع: `sudo bash deploy/install-ubuntu.sh app.example.com`.
+- يبدأ النشر مع `DISABLE_BACKGROUND=true` لمنع أي اتصال تلقائي بالراوتر. لا تفتح منافذ RouterOS للإنترنت؛ استخدم شبكة موثوقة أو VPN.
+- افحص الخدمة عبر `https://app.example.com/health`. يولّد الخادم مفاتيح التطبيق محليًا ويحفظها في `/etc/mikrotik-isp/app.env`؛ احتفظ بنسخة آمنة منها.
+
 ## الاختبارات
 ```
 pip install -r requirements.txt
