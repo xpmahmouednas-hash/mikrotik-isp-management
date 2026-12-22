@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var charts = {}, loadSeries = { labels: [], cpu: [], mem: [] };
-  var SRC = { router: 'المصدر: الراوتر', database: 'المصدر: قاعدة البيانات' };
+  var SRC = { router: 'المصدر: اتصال مباشر', snapshot: 'المصدر: لقطة مزامنة', database: 'المصدر: قاعدة البيانات' };
 
   function setStat(key, text, source) {
     App.$('#stat-' + key).textContent = text;
@@ -19,11 +19,18 @@
 
   function render(d) {
     var r = d.router, s = d.stats, src = d.sources;
+    var sourceBadge = App.$('#data-source-badge');
+    if (sourceBadge) {
+      var isSnapshot = d.data_source === 'snapshot';
+      sourceBadge.className = 'badge text-bg-' + (isSnapshot ? 'info' : 'success');
+      sourceBadge.textContent = isSnapshot ? 'لقطة مزامنة' : 'اتصال مباشر';
+      App.$('#snapshot-time').textContent = d.last_synced_at ? 'آخر مزامنة: ' + App.fmtDate(d.last_synced_at) + ' UTC' : '';
+    }
     var alertBox = App.$('#router-alert');
     if (!r.configured) {
       alertBox.innerHTML = 'لم يتم ضبط الراوتر بعد. افتح <a href="/settings">الإعدادات</a> وأدخل بيانات الاتصال.';
       alertBox.classList.remove('d-none');
-    } else if (!r.connected) {
+    } else if (!r.connected && d.data_source !== 'snapshot') {
       alertBox.textContent = 'تعذر الاتصال بالراوتر: ' + (r.error || '') + ' — الأرقام المأخوذة من الراوتر غير متاحة الآن.';
       alertBox.classList.remove('d-none');
     } else alertBox.classList.add('d-none');

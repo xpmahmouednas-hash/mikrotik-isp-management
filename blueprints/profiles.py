@@ -8,6 +8,7 @@ from router_api import RouterOSError
 from security import login_required, role_required
 from services import billing_service, mikrotik_service
 from utils import ApiError, clean_int, clean_number, clean_text, fmt, json_body, now
+from sync_route import read_snapshot, snapshot_is_fresh
 
 bp = Blueprint("profiles", __name__)
 
@@ -23,6 +24,7 @@ def page():
 def list_profiles():
     prices = {r["name"]: r for r in fetch_all("SELECT * FROM profiles")}
     router_error = None
+    source = "router"
     try:
         router_profiles = mikrotik_service.list_profiles(force=request.args.get("force") == "1")
         users = mikrotik_service.list_users()
@@ -31,7 +33,22 @@ def list_profiles():
             counts[u["profile"]] = counts.get(u["profile"], 0) + 1
     except RouterOSError as exc:
         router_error = mikrotik_service.friendly_error(exc).message
-        router_profiles, counts = [], {}
+        snap = read_snapshot() or {}
+        raw_profiles = snap.get("profiles") if isinstance(snap.get("profiles"), list) else []
+        raw_active = snap.get("active_users") if isinstance(snap.get("active_users"), list) else []
+        router_profiles = []
+        for item in raw_profiles:
+            if not isinstance(item, dict):
+                continue
+            router_profiles.append({"id": str(item.get(".id", "")), "name": str(item.get("name", "")),
+                                    "rate_limit": item.get("rate-limit", ""), "shared_users": item.get("shared-users", ""),
+                                    "session_timeout": item.get("session-timeout", ""), "idle_timeout": item.get("idle-timeout", ""),
+                                    "keepalive_timeout": item.get("keepalive-timeout", "")})
+        counts = {}
+        for item in raw_active:
+            if isinstance(item, dict) and item.get("profile"):
+                key = str(item["profile"]); counts[key] = counts.get(key, 0) + 1
+        source = "snapshot" if snapshot_is_fresh(snap) else "database"
     rows = []
     for p in router_profiles:
         price = prices.get(p["name"])
@@ -48,7 +65,7 @@ def list_profiles():
                              "idle_timeout": "", "keepalive_timeout": "", "price_id": price["id"],
                              "price": price["price"], "currency": price["currency"],
                              "duration_days": price["duration_days"], "users_count": 0, "on_router": False})
-    return jsonify(ok=True, data=rows, meta={"router_error": router_error, "source": "router+database"})
+    return jsonify(ok=True, data=rows, meta={"router_error": router_error, "source": source, "last_synced_at": (read_snapshot() or {}).get("last_synced_at")})
 
 
 def _price_fields(d):

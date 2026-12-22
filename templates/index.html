@@ -3,7 +3,8 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
   <h1 class="h4 mb-0">لوحة التحكم</h1>
-  <button id="refresh-now" class="btn btn-sm btn-outline-primary" type="button"><i class="bi bi-arrow-clockwise"></i> تحديث الآن</button>
+  <div class="d-flex align-items-center gap-2 flex-wrap"><span id="data-source-badge" class="badge text-bg-secondary">مصدر البيانات: جارٍ الفحص</span><span id="snapshot-time" class="small text-body-secondary"></span>
+  <button id="refresh-now" class="btn btn-sm btn-outline-primary" type="button"><i class="bi bi-arrow-clockwise"></i> تحديث الآن</button></div>
 </div>
 
 <div id="router-alert" class="alert alert-warning d-none" role="alert"></div>

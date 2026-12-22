@@ -20,7 +20,7 @@
     var r = await App.api('/api/hotspot/profiles' + (force ? '?force=1' : ''));
     rows = r.data;
     var box = App.$('#profiles-alert');
-    if (r.meta.router_error) { box.textContent = 'تعذر قراءة الباقات من الراوتر: ' + r.meta.router_error; box.classList.remove('d-none'); App.setRouter(false); }
+    if (r.meta.router_error && r.meta.source !== 'snapshot') { box.textContent = 'تعذر قراءة الباقات من الراوتر: ' + r.meta.router_error; box.classList.remove('d-none'); App.setRouter(false); }
     else { box.classList.add('d-none'); App.setRouter(true); }
     render();
   }
