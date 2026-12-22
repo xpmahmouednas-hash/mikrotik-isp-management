@@ -415,8 +415,51 @@ def test_password_change(admin, app):
 
 
 def test_pages_render(configured):
-    for path in ("/", "/users", "/profiles", "/active", "/billing", "/invoices", "/logs", "/settings", "/ai"):
+    for path in ("/", "/users", "/profiles", "/active", "/billing", "/invoices", "/logs", "/settings", "/ai", "/profile"):
         r = configured.get(path)
         assert r.status_code == 200, path
         html = r.get_data(as_text=True)
         assert 'dir="rtl"' in html and 'lang="ar"' in html
+
+
+
+def test_profile_avatar_upload_and_delete(admin):
+    import io
+    png = b"\\x89PNG\\r\\n\\x1a\\n" + b"fake-image-data"
+    r = admin.post("/api/account/profile/avatar", data={"avatar": (io.BytesIO(png), "avatar.png")},
+                   content_type="multipart/form-data")
+    assert r.status_code == 200, r.get_json()
+    profile = ok(admin.get("/api/account/profile"))["data"]
+    assert profile["avatar_url"].startswith("/static/uploads/avatars/user-")
+    assert admin.delete("/api/account/profile/avatar").status_code == 200
+    assert ok(admin.get("/api/account/profile"))["data"]["avatar_url"] == ""
+
+
+def test_server_status_endpoint(admin):
+    data = ok(admin.get("/api/server/status"))["data"]
+    assert data["python"] and data["os"] and data["disk_total"] > 0
+    assert data["process_uptime_seconds"] >= 0
+
+
+def test_ai_key_settings_are_encrypted_and_testable(admin, monkeypatch):
+    from services import ai_service
+    from models import fetch_one
+    from security import decrypt
+
+    sent = {}
+    class Resp:
+        status_code = 200
+        def json(self):
+            return {"choices": [{"message": {"content": "OK"}}]}
+    def fake_post(url, headers=None, json=None, timeout=None):
+        sent["authorization"] = headers["Authorization"]
+        return Resp()
+    monkeypatch.setattr(ai_service.requests, "post", fake_post)
+    secret = "sk-test-secret-key-123456"
+    ok(admin.put("/api/settings/ai", json={"api_key": secret, "model": "gpt-4o-mini"}))
+    stored = fetch_one("SELECT value FROM app_settings WHERE key = 'ai_api_key_enc'")["value"]
+    assert stored != secret and decrypt(stored) == secret
+    tested = ok(admin.post("/api/settings/ai/test", json={}))["data"]
+    assert tested["valid"] is True and sent["authorization"] == "Bearer " + secret
+    public = ok(admin.get("/api/settings/ai"))["data"]
+    assert public["configured"] is True and secret not in json.dumps(public)
