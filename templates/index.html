@@ -71,6 +71,19 @@
     </div>
   </div>
 </div>
+<div class="card server-card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center"><span><i class="bi bi-server"></i> بيانات خادم التطبيق</span><span class="badge text-bg-info" id="server-state">جارٍ الفحص</span></div>
+  <div class="card-body"><div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="server-metric"><span>اسم الخادم</span><strong id="srv-host">—</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="server-metric"><span>نظام التشغيل</span><strong id="srv-os">—</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="server-metric"><span>إصدار Python</span><strong id="srv-python">—</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="server-metric"><span>معمارية النظام</span><strong id="srv-arch">—</strong></div></div>
+    <div class="col-12 col-lg-6"><div class="server-metric"><span>الذاكرة المتاحة</span><strong id="srv-memory">—</strong><div class="progress mt-2"><div class="progress-bar bg-info" id="srv-memory-bar" style="width:0%"></div></div></div></div>
+    <div class="col-12 col-lg-6"><div class="server-metric"><span>مساحة القرص الحرة</span><strong id="srv-disk">—</strong><div class="progress mt-2"><div class="progress-bar bg-success" id="srv-disk-bar" style="width:0%"></div></div></div></div>
+    <div class="col-6"><div class="server-metric"><span>حمل النظام (1 دقيقة)</span><strong id="srv-load">—</strong></div></div>
+    <div class="col-6"><div class="server-metric"><span>مدة تشغيل التطبيق</span><strong id="srv-uptime">—</strong></div></div>
+  </div></div>
+</div>
 {% endblock %}
 {% block vendor %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
