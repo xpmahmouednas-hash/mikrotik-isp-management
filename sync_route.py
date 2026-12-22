@@ -12,12 +12,6 @@ from security import login_required
 
 
 def snapshot_path():
-<<<<<<< HEAD
-=======
-    explicit = os.environ.get("MIKROTIK_SNAPSHOT_PATH")
-    if explicit:
-        return Path(explicit).expanduser()
->>>>>>> 99ce03a (تطبيق تحديثات المشروع من AndCode)
     sqlite_path = os.environ.get("SQLITE_PATH") or os.environ.get("HOTSPOT_DB_PATH")
     if sqlite_path:
         directory = Path(sqlite_path).expanduser().parent
@@ -26,33 +20,6 @@ def snapshot_path():
     return directory / "mikrotik_snapshot.json"
 
 
-<<<<<<< HEAD
-=======
-def read_snapshot():
-    """Return a validated snapshot mapping, or None when unavailable/invalid."""
-    try:
-        with snapshot_path().open(encoding="utf-8") as source:
-            value = json.load(source)
-        return value if isinstance(value, dict) else None
-    except (OSError, json.JSONDecodeError):
-        return None
-
-
-def snapshot_is_fresh(snapshot):
-    if not isinstance(snapshot, dict) or not snapshot.get("last_synced_at"):
-        return False
-    try:
-        max_age = max(0, int(os.environ.get("MIKROTIK_SNAPSHOT_MAX_AGE_SECONDS", "900")))
-        stamp = datetime.fromisoformat(str(snapshot["last_synced_at"]).replace("Z", "+00:00"))
-        if stamp.tzinfo is None:
-            stamp = stamp.replace(tzinfo=timezone.utc)
-        age = (datetime.now(timezone.utc) - stamp.astimezone(timezone.utc)).total_seconds()
-        return 0 <= age <= max_age
-    except (ValueError, TypeError):
-        return False
-
-
->>>>>>> 99ce03a (تطبيق تحديثات المشروع من AndCode)
 def _authorized():
     expected = os.environ.get("SYNC_TOKEN", "")
     if not expected:

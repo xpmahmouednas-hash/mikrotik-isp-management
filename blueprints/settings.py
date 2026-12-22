@@ -16,10 +16,6 @@ from models import connect, db, fetch_all, fetch_one, log_activity
 from router_api import RouterOSError
 from security import current_user, decrypt, encrypt, login_required, role_required
 from services import billing_service, mikrotik_service
-<<<<<<< HEAD
-=======
-from sync_route import read_snapshot, snapshot_is_fresh
->>>>>>> 99ce03a (تطبيق تحديثات المشروع من AndCode)
 from services.ai_service import test_key as ai_service_test_key
 from utils import ApiError, clean_password, clean_text, fmt, json_body, now
 
@@ -47,11 +43,7 @@ def status():
     sources.update(revenue="database", expired_accounts="database")
     stats["expired_accounts"] = db_stats["expired_accounts"]
     stats["revenue_week"] = billing_service.revenue_last_days(7)
-    snapshot = read_snapshot()
-    snap_time = snapshot.get("last_synced_at") if snapshot else None
-    fresh = snapshot_is_fresh(snapshot)
-    direct_error = None
-    if router["configured"] and not fresh:
+    if router["configured"]:
         try:
             res = mikrotik_service.resources(force=request.args.get("force") == "1")
             view = billing_service.users_view()
@@ -69,24 +61,8 @@ def status():
             sources.update(users_total="router", users_online="router", users_offline="router",
                            profiles_count="router", total_bytes="router", cpu_load="router", memory="router")
         except RouterOSError as exc:
-            direct_error = mikrotik_service.friendly_error(exc).message
-            router["error"] = direct_error
-    data_source = "router"
-    if snapshot and (fresh or not router.get("connected")):
-        res = snapshot.get("resources") if isinstance(snapshot.get("resources"), dict) else {}
-        active = snapshot.get("active_users") if isinstance(snapshot.get("active_users"), list) else []
-        profiles = snapshot.get("profiles") if isinstance(snapshot.get("profiles"), list) else []
-        router.update(configured=True, connected=True, identity=res.get("identity") or res.get("name") or "", version=res.get("version") or "", board=res.get("board-name") or "", uptime=res.get("uptime") or "", latency_ms=None)
-        stats.update(users_online=len(active), users_total=len(active), users_offline=0, profiles_count=len(profiles),
-                     total_bytes=sum((int(u.get("bytes-in", 0) or 0) + int(u.get("bytes-out", 0) or 0)) for u in active if isinstance(u, dict)),
-                     cpu_load=int(res.get("cpu-load", 0) or 0), total_memory=int(res.get("total-memory", 0) or 0), free_memory=int(res.get("free-memory", 0) or 0))
-        sources.update({k: "snapshot" for k in ("users_total", "users_online", "users_offline", "profiles_count", "total_bytes", "cpu_load", "memory")})
-        router["error"] = None
-        data_source = "snapshot"
-    return jsonify(ok=True, router=router, stats=stats, sources=sources, server_time=fmt(now()),
-                   data_source=data_source,
-                   last_synced_at=snap_time, snapshot_active_users=(snapshot.get("active_users", []) if snapshot else []),
-                   snapshot_profiles=(snapshot.get("profiles", []) if snapshot else []))
+            router["error"] = mikrotik_service.friendly_error(exc).message
+    return jsonify(ok=True, router=router, stats=stats, sources=sources, server_time=fmt(now()))
 
 
 @bp.get("/api/router/system")
