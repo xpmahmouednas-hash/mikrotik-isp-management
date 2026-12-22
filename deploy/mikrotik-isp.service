@@ -1,0 +1,23 @@
+[Unit]
+Description=MikroTik ISP Management web application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hotspot
+Group=hotspot
+WorkingDirectory=/opt/mikrotik-isp-management
+EnvironmentFile=/etc/mikrotik-isp/app.env
+ExecStart=/opt/mikrotik-isp-management/venv/bin/waitress-serve --listen=127.0.0.1:8000 --threads=8 wsgi:app
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mikrotik-isp
+
+[Install]
+WantedBy=multi-user.target

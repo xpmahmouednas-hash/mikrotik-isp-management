@@ -1,0 +1,16 @@
+[Unit]
+Description=Back up MikroTik ISP Management SQLite database
+
+[Service]
+Type=oneshot
+User=hotspot
+Group=hotspot
+WorkingDirectory=/opt/mikrotik-isp-management
+EnvironmentFile=/etc/mikrotik-isp/app.env
+ExecStart=/opt/mikrotik-isp-management/venv/bin/python /opt/mikrotik-isp-management/deploy/backup_database.py
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mikrotik-isp

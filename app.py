@@ -1,5 +1,6 @@
 """MikroTik Hotspot Billing & Management Dashboard - application entry point."""
 import logging
+import sqlite3
 from datetime import timedelta
 
 from flask import Flask, jsonify, render_template, request
@@ -31,8 +32,20 @@ def create_app():
     from blueprints import register_blueprints
 
     register_blueprints(app)
+    from sync_route import register_sync_route
+
+    register_sync_route(app)
     _register_hooks(app)
     _register_errors(app)
+
+    @app.get("/health")
+    def health():
+        try:
+            models.fetch_one("SELECT 1 AS healthy")
+        except sqlite3.Error:
+            log.exception("Health check failed: database unavailable")
+            return jsonify(ok=False), 503
+        return jsonify(ok=True)
 
     @app.get("/")
     @login_required
@@ -53,7 +66,7 @@ def _register_hooks(app):
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             from security import check_csrf
 
-            if not check_csrf():
+            if request.path != "/api/sync/mikrotik" and not check_csrf():
                 if request.path.startswith("/api/"):
                     return jsonify(ok=False, error="رمز الحماية غير صالح، أعد تحميل الصفحة"), 403
                 return "رمز الحماية غير صالح، أعد تحميل الصفحة", 403

@@ -1,8 +1,13 @@
 .env
+.env.agent
 __pycache__/
 *.pyc
 venv/
 .venv/
+*.db
+*.db-shm
+*.db-wal
+backups/
 
 # User-uploaded account images are runtime data, not source files
 static/uploads/avatars/*
