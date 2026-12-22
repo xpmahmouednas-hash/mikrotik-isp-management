@@ -463,3 +463,12 @@ def test_ai_key_settings_are_encrypted_and_testable(admin, monkeypatch):
     assert tested["valid"] is True and sent["authorization"] == "Bearer " + secret
     public = ok(admin.get("/api/settings/ai"))["data"]
     assert public["configured"] is True and secret not in json.dumps(public)
+
+
+def test_database_status_endpoint_without_connection(admin):
+    response = admin.get("/api/database/status")
+    assert response.status_code == 200
+    data = ok(response)["data"]
+    assert data["provider"] == "Supabase"
+    assert data["configured"] is False
+    assert data["connected"] is False
