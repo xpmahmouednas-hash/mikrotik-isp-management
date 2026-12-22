@@ -425,7 +425,7 @@ def test_pages_render(configured):
 
 def test_profile_avatar_upload_and_delete(admin):
     import io
-    png = b"\\x89PNG\\r\\n\\x1a\\n" + b"fake-image-data"
+    png = b"\x89PNG\\r\\n\x1a\\n" + b"fake-image-data"
     r = admin.post("/api/account/profile/avatar", data={"avatar": (io.BytesIO(png), "avatar.png")},
                    content_type="multipart/form-data")
     assert r.status_code == 200, r.get_json()
