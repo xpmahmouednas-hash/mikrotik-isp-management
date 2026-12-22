@@ -59,8 +59,9 @@
         </div>
         <button id="theme-toggle" class="btn btn-sm btn-outline-secondary" type="button" aria-label="تبديل الوضع"><i class="bi bi-moon-stars"></i></button>
         <div class="dropdown">
-          <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" type="button"><i class="bi bi-person-circle"></i> <span class="d-none d-sm-inline">{{ user.username if user else '' }}</span></button>
+          <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" type="button">{% if user and user.avatar_path %}<img class="topbar-avatar" src="/{{ user.avatar_path }}" alt="الصورة الشخصية">{% else %}<i class="bi bi-person-circle"></i>{% endif %} <span class="d-none d-sm-inline">{{ user.username if user else '' }}</span></button>
           <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/profile"><i class="bi bi-person-gear"></i> الملف الشخصي</a></li>
             <li><button class="dropdown-item" type="button" id="open-password"><i class="bi bi-key"></i> تغيير كلمة المرور</button></li>
             <li>
               <form method="post" action="{{ url_for('auth.logout') }}">
