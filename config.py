@@ -45,6 +45,8 @@ class Config:
     SECRET_KEY = os.environ["SECRET_KEY"]
     FERNET_KEY = os.environ["FERNET_KEY"]
     DB_PATH = os.environ.get("HOTSPOT_DB_PATH", str(BASE_DIR / "hotspot.db"))
+    DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+    DATABASE_SSLMODE = os.environ.get("DATABASE_SSLMODE", "require")
     BACKUP_DIR = os.environ.get("HOTSPOT_BACKUP_DIR", str(BASE_DIR / "backups"))
     HOST = os.environ.get("HOST", "127.0.0.1")
     PORT = int(os.environ.get("PORT", "5000"))
