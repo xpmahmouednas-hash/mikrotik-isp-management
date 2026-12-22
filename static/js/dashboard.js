@@ -82,9 +82,31 @@
     });
   }
 
+  async function renderServer() {
+    var badge = App.$('#server-state');
+    try {
+      var r = await App.api('/api/server/status'), d = r.data;
+      badge.className = 'badge text-bg-success'; badge.textContent = 'يعمل';
+      App.$('#srv-host').textContent = d.hostname || '—';
+      App.$('#srv-os').textContent = d.os || '—';
+      App.$('#srv-python').textContent = d.python || '—';
+      App.$('#srv-arch').textContent = d.architecture || '—';
+      App.$('#srv-load').textContent = d.cpu_load_1m == null ? 'غير متاح' : d.cpu_load_1m;
+      var uptime = Math.max(0, d.process_uptime_seconds || 0);
+      App.$('#srv-uptime').textContent = Math.floor(uptime / 86400) + ' يوم ' + Math.floor((uptime % 86400) / 3600) + ' ساعة';
+      var memPct = d.memory_total ? Math.round((d.memory_total - d.memory_available) * 100 / d.memory_total) : null;
+      App.$('#srv-memory').textContent = memPct == null ? 'غير متاح' : App.fmtBytes(d.memory_available) + ' متاح من ' + App.fmtBytes(d.memory_total);
+      App.$('#srv-memory-bar').style.width = (memPct == null ? 0 : memPct) + '%';
+      var diskPct = d.disk_total ? Math.round((d.disk_total - d.disk_free) * 100 / d.disk_total) : 0;
+      App.$('#srv-disk').textContent = App.fmtBytes(d.disk_free) + ' متاح من ' + App.fmtBytes(d.disk_total);
+      App.$('#srv-disk-bar').style.width = diskPct + '%';
+    } catch (e) { badge.className = 'badge text-bg-danger'; badge.textContent = 'تعذر قراءة الحالة'; }
+  }
+
   var ctl = App.autoRefresh(async function () {
     var d = await App.api('/api/status');
     render(d);
+    await renderServer();
   }, 30000);
   App.$('#refresh-now').addEventListener('click', function () { ctl.refresh(); });
 })();

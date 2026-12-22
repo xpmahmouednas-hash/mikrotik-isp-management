@@ -14,6 +14,7 @@ from models import db, fetch_all, get_setting
 from router_api import RouterOSError
 from services import mikrotik_service
 from utils import ApiError, fmt, now
+from security import decrypt
 
 log = logging.getLogger(__name__)
 
@@ -70,9 +71,9 @@ def collect_summary():
 
 
 def analyze(created_by=""):
-    api_key = Config.OPENAI_API_KEY
+    api_key = decrypt(get_setting("ai_api_key_enc", "")) or Config.OPENAI_API_KEY
     if not api_key:
-        raise ApiError("مفتاح OpenAI غير مضبوط. أضف OPENAI_API_KEY في ملف .env ثم أعد تشغيل البرنامج", 400)
+        raise ApiError("مفتاح الذكاء الاصطناعي غير مضبوط. أضفه من الإعدادات أو اضبط OPENAI_API_KEY في ملف البيئة.", 400)
     model = get_setting("ai_model", "") or Config.OPENAI_MODEL
     summary = collect_summary()
     payload = {
@@ -110,3 +111,32 @@ def analyze(created_by=""):
 
 def list_reports(limit=20):
     return fetch_all("SELECT id, model, created_by, created_at, report_text FROM ai_reports ORDER BY id DESC LIMIT ?", (limit,))
+
+
+
+def test_key(api_key, model=None):
+    """Validate a user-supplied API key with a minimal backend-only request."""
+    if not api_key or len(api_key.strip()) < 12:
+        raise ApiError("أدخل مفتاح API صالحاً للاختبار")
+    selected_model = (model or Config.OPENAI_MODEL).strip()
+    payload = {"model": selected_model, "max_tokens": 8,
+               "messages": [{"role": "user", "content": "Reply with OK"}]}
+    try:
+        resp = requests.post(
+            f"{Config.OPENAI_BASE_URL.rstrip('/')}/chat/completions",
+            headers={"Authorization": f"Bearer {api_key.strip()}"},
+            json=payload, timeout=25,
+        )
+    except requests.RequestException as exc:
+        raise ApiError(f"تعذر الوصول إلى مزود الذكاء الاصطناعي: {type(exc).__name__}", 502)
+    if resp.status_code == 401:
+        raise ApiError("المفتاح مرفوض (HTTP 401). راجع المفتاح.", 400)
+    if resp.status_code == 429:
+        raise ApiError("المزود رفض الطلب بسبب حد الاستخدام أو الرصيد (HTTP 429).", 429)
+    if resp.status_code != 200:
+        raise ApiError(f"فشل اختبار المفتاح: HTTP {resp.status_code}", 502)
+    try:
+        answer = resp.json()["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, ValueError):
+        raise ApiError("استجابة غير متوقعة من مزود الذكاء الاصطناعي", 502)
+    return {"valid": True, "model": selected_model, "response_received": bool(answer)}

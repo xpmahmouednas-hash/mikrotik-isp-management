@@ -70,9 +70,9 @@
       <div class="row g-3">
         <div class="col-md-4"><label class="form-label">العملة الافتراضية</label><input class="form-control" name="currency" maxlength="8" dir="ltr" required><div class="form-text">مثال: EGP للجنيه المصري</div></div>
         <div class="col-md-4"><label class="form-label">نموذج الذكاء الاصطناعي</label><input class="form-control" name="ai_model" dir="ltr"></div>
-        <div class="col-md-4"><label class="form-label">مفتاح OpenAI</label><div class="form-control-plaintext" id="ai-key-state">—</div><div class="form-text">يُضبط في ملف .env فقط (OPENAI_API_KEY)</div></div>
+        <div class="col-md-8"><label class="form-label">مفتاح API للذكاء الاصطناعي</label><input class="form-control" type="password" name="api_key" dir="ltr" autocomplete="new-password" placeholder="الصق المفتاح هنا"><div class="form-text">يُشفّر قبل حفظه في قاعدة البيانات ولا يُرسل إلى المتصفح بعد الحفظ.</div><div class="mt-2" id="ai-key-state"></div></div>
       </div>
-      <div class="mt-3"><button class="btn btn-primary" type="submit">حفظ</button></div>
+      <div class="mt-3 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">حفظ الإعدادات</button><button class="btn btn-outline-primary" type="button" id="test-ai-key">اختبار المفتاح</button><button class="btn btn-outline-danger" type="button" id="clear-ai-key">حذف المفتاح المحفوظ</button></div><div id="ai-result" class="mt-3" aria-live="polite"></div>
     </form>
   </div>
 

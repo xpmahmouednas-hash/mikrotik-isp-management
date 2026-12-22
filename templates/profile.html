@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}الملف الشخصي{% endblock %}
+{% block content %}
+<div class="page-heading mb-4"><div><span class="eyebrow">ACCOUNT CENTER</span><h1 class="h3 mb-1">الملف الشخصي</h1><p class="text-body-secondary mb-0">إدارة بيانات حساب الدخول والصورة الشخصية.</p></div></div>
+<div class="row g-3">
+  <div class="col-xl-5"><section class="card profile-card h-100"><div class="card-body p-4">
+    <div class="profile-avatar-wrap mb-3"><img id="profile-avatar" class="profile-avatar d-none" src="" alt="الصورة الشخصية"><div id="profile-avatar-fallback" class="profile-avatar-fallback"><i class="bi bi-person-fill"></i></div></div>
+    <h2 class="h5 text-center mb-1" id="profile-username">{{ user.username }}</h2><p class="text-center text-body-secondary small mb-4" id="profile-role">{{ user.role }}</p>
+    <form id="avatar-form" class="vstack gap-3"><div><label class="form-label" for="avatar-file">الصورة الشخصية</label><input id="avatar-file" class="form-control" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required><div class="form-text">JPG أو PNG أو WEBP، بحد أقصى 3 ميجابايت.</div></div><button class="btn btn-primary" type="submit"><i class="bi bi-cloud-arrow-up"></i> رفع الصورة</button><button class="btn btn-outline-danger" id="avatar-delete" type="button">حذف الصورة الحالية</button></form>
+    <div id="profile-alert" class="mt-3" aria-live="polite"></div>
+  </div></section></div>
+  <div class="col-xl-7"><section class="card h-100"><div class="card-header"><i class="bi bi-shield-lock"></i> أمان الحساب</div><div class="card-body p-4">
+    <p class="text-body-secondary">يمكنك تغيير كلمة المرور بعد التحقق من كلمة المرور الحالية.</p>
+    <form id="profile-password-form" class="vstack gap-3"><div><label class="form-label">كلمة المرور الحالية</label><input class="form-control" type="password" name="current" autocomplete="current-password" required></div><div><label class="form-label">كلمة المرور الجديدة</label><input class="form-control" type="password" name="new" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary align-self-start" type="submit">تحديث كلمة المرور</button></form>
+    <div id="password-alert" class="mt-3" aria-live="polite"></div>
+  </div></section></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/profile.js') }}"></script>{% endblock %}

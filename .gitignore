@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 venv/
 .venv/
+
+# User-uploaded account images are runtime data, not source files
+static/uploads/avatars/*
+!static/uploads/avatars/.gitkeep
