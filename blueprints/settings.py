@@ -285,10 +285,11 @@ def delete_admin(aid):
 @role_required("admin")
 def get_ai_settings():
     from config import Config
-    stored = bool(fetch_one("SELECT value FROM app_settings WHERE key = 'ai_api_key_enc'"))
+    row = fetch_one("SELECT value FROM app_settings WHERE key = 'ai_api_key_enc'")
+    stored = bool(row and row["value"])
     return jsonify(ok=True, data={"configured": stored or bool(Config.OPENAI_API_KEY),
                                   "source": "database" if stored else ("environment" if Config.OPENAI_API_KEY else "none"),
-                                  "model": fetch_one("SELECT value FROM app_settings WHERE key = 'ai_model'") or {"value": Config.OPENAI_MODEL}})
+                                  "model": (fetch_one("SELECT value FROM app_settings WHERE key = 'ai_model'") or {}).get("value", Config.OPENAI_MODEL)})
 
 
 @bp.put("/api/settings/ai")
@@ -309,7 +310,8 @@ def save_ai_settings():
             conn.execute("INSERT INTO app_settings(key, value) VALUES (?, ?) "
                          "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (name, value))
     log_activity("ai.settings_update", "OpenAI", "key_updated=" + str(bool(key)))
-    return jsonify(ok=True, data={"configured": bool(key) or (not d.get("clear_key") and bool(Config.OPENAI_API_KEY))})
+    row = fetch_one("SELECT value FROM app_settings WHERE key = 'ai_api_key_enc'")
+    return jsonify(ok=True, data={"configured": bool(row and row["value"]) or bool(Config.OPENAI_API_KEY)})
 
 
 @bp.post("/api/settings/ai/test")
