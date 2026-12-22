@@ -57,7 +57,7 @@
     App.$('#tg-hint').textContent = s.tg_has_token ? '(محفوظ ومشفّر)' : '';
     App.$('#smtp-hint').textContent = s.smtp_has_password ? '(محفوظة ومشفّرة)' : '';
     setForm(generalForm, { currency: s.currency, ai_model: s.ai_model });
-    App.$('#ai-key-state').innerHTML = s.ai_key_configured ? '<span class="badge text-bg-success">مضبوط</span>' : '<span class="badge text-bg-secondary">غير مضبوط</span>';
+    loadAISettings();
   }
   alertsForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
@@ -73,9 +73,28 @@
       App.$('#alerts-result').innerHTML = '<div class="alert alert-info py-2 mb-0">تيليجرام: ' + App.esc(r.data.telegram) + ' · البريد: ' + App.esc(r.data.email) + '<br>احفظ الإعدادات أولاً قبل الاختبار.</div>';
     } catch (e) { App.fail(e); }
   });
+  async function loadAISettings() {
+    try {
+      var r = await App.api('/api/settings/ai');
+      generalForm.elements.ai_model.value = r.data.model || 'gpt-4o-mini';
+      App.$('#ai-key-state').innerHTML = r.data.configured ? '<span class="badge text-bg-success">المفتاح مضبوط · ' + App.esc(r.data.source) + '</span>' : '<span class="badge text-bg-secondary">لا يوجد مفتاح مضبوط</span>';
+    } catch (e) { App.$('#ai-key-state').textContent = e.message; }
+  }
+  App.$('#test-ai-key').addEventListener('click', async function (ev) {
+    var key = generalForm.elements.api_key.value.trim();
+    try {
+      var r = await App.busy(ev.currentTarget, function () { return App.api('/api/settings/ai/test', { method: 'POST', body: { api_key: key, model: generalForm.elements.ai_model.value } }); });
+      result(App.$('#ai-result'), true, 'نجح الاتصال بالمزود · النموذج: ' + App.esc(r.data.model));
+    } catch (e) { result(App.$('#ai-result'), false, App.esc(e.message)); }
+  });
+  App.$('#clear-ai-key').addEventListener('click', async function () {
+    if (!(await App.confirm('حذف مفتاح API المحفوظ؟', 'حذف المفتاح'))) return;
+    try { await App.api('/api/settings/ai', { method: 'PUT', body: { clear_key: true, model: generalForm.elements.ai_model.value } }); generalForm.elements.api_key.value = ''; await loadAISettings(); App.ok('تم حذف المفتاح المحفوظ'); }
+    catch (e) { App.fail(e); }
+  });
   generalForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    try { await App.api('/api/notifications/settings', { method: 'PUT', body: App.formData(generalForm) }); App.ok('تم الحفظ'); }
+    try { await App.api('/api/settings/ai', { method: 'PUT', body: App.formData(generalForm) }); generalForm.elements.api_key.value = ''; await loadAISettings(); App.ok('تم حفظ إعدادات الذكاء الاصطناعي'); }
     catch (e) { App.fail(e); }
   });
 
