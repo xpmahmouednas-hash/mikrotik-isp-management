@@ -126,8 +126,8 @@ def upload_avatar():
     raw = upload.read(3 * 1024 * 1024 + 1)
     if len(raw) > 3 * 1024 * 1024:
         raise ApiError("حجم الصورة يجب ألا يتجاوز 3 ميجابايت")
-    signatures = {".jpg": b"\\xff\\xd8\\xff", ".jpeg": b"\\xff\\xd8\\xff",
-                  ".png": b"\\x89PNG\\r\\n\\x1a\\n", ".webp": b"RIFF"}
+    signatures = {".jpg": b"\xff\xd8\xff", ".jpeg": b"\xff\xd8\xff",
+                  ".png": b"\x89PNG\\r\\n\x1a\\n", ".webp": b"RIFF"}
     ext = Path(secure_filename(upload.filename)).suffix.lower()
     if ext not in signatures or not raw.startswith(signatures[ext]):
         raise ApiError("الصيغ المدعومة: JPG وPNG وWEBP")
