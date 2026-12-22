@@ -1,5 +1,8 @@
 """Router settings/status endpoints, backups and administrator accounts."""
 import os
+import platform
+import shutil
+import time
 import re
 import sqlite3
 import tempfile
@@ -11,8 +14,9 @@ from werkzeug.security import generate_password_hash
 from config import Config
 from models import connect, db, fetch_all, fetch_one, log_activity
 from router_api import RouterOSError
-from security import current_user, login_required, role_required
+from security import current_user, decrypt, encrypt, login_required, role_required
 from services import billing_service, mikrotik_service
+from services.ai_service import test_key as ai_service_test_key
 from utils import ApiError, clean_password, clean_text, fmt, json_body, now
 
 bp = Blueprint("settings", __name__)
@@ -273,3 +277,88 @@ def delete_admin(aid):
         conn.execute("DELETE FROM admin_users WHERE id = ?", (aid,))
     log_activity("admin.delete", row["username"])
     return jsonify(ok=True)
+
+
+
+# ----------------------------------------------------------- AI credentials
+@bp.get("/api/settings/ai")
+@role_required("admin")
+def get_ai_settings():
+    from config import Config
+    stored = bool(fetch_one("SELECT value FROM app_settings WHERE key = 'ai_api_key_enc'"))
+    return jsonify(ok=True, data={"configured": stored or bool(Config.OPENAI_API_KEY),
+                                  "source": "database" if stored else ("environment" if Config.OPENAI_API_KEY else "none"),
+                                  "model": fetch_one("SELECT value FROM app_settings WHERE key = 'ai_model'") or {"value": Config.OPENAI_MODEL}})
+
+
+@bp.put("/api/settings/ai")
+@role_required("admin")
+def save_ai_settings():
+    d = json_body()
+    key = str(d.get("api_key") or "").strip()
+    model = clean_text(d.get("model") or Config.OPENAI_MODEL, "اسم النموذج", 100, required=True)
+    values = {"ai_model": model}
+    if key:
+        if len(key) < 12 or len(key) > 512:
+            raise ApiError("طول مفتاح API غير صالح")
+        values["ai_api_key_enc"] = encrypt(key)
+    if d.get("clear_key"):
+        values["ai_api_key_enc"] = ""
+    with db() as conn:
+        for name, value in values.items():
+            conn.execute("INSERT INTO app_settings(key, value) VALUES (?, ?) "
+                         "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (name, value))
+    log_activity("ai.settings_update", "OpenAI", "key_updated=" + str(bool(key)))
+    return jsonify(ok=True, data={"configured": bool(key) or (not d.get("clear_key") and bool(Config.OPENAI_API_KEY))})
+
+
+@bp.post("/api/settings/ai/test")
+@role_required("admin")
+def test_ai_key():
+    d = json_body()
+    key = str(d.get("api_key") or "").strip()
+    if not key:
+        row = fetch_one("SELECT value FROM app_settings WHERE key = 'ai_api_key_enc'")
+        key = decrypt(row["value"]) if row and row["value"] else Config.OPENAI_API_KEY
+    result = ai_service_test_key(key, d.get("model"))
+    log_activity("ai.key_test", result["model"], "valid")
+    return jsonify(ok=True, data=result)
+
+
+# ---------------------------------------------------------- application host
+_SERVER_STARTED = time.time()
+
+
+@bp.get("/api/server/status")
+@login_required
+def server_status():
+    disk = shutil.disk_usage(str(Path(__file__).resolve().parent.parent))
+    mem_total = mem_available = None
+    try:
+        with open("/proc/meminfo", "r", encoding="utf-8") as handle:
+            values = {}
+            for line in handle:
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    values[k] = int(v.strip().split()[0]) * 1024
+            mem_total = values.get("MemTotal")
+            mem_available = values.get("MemAvailable")
+    except (OSError, ValueError):
+        pass
+    try:
+        load = os.getloadavg()
+    except (AttributeError, OSError):
+        load = None
+    return jsonify(ok=True, data={
+        "hostname": platform.node() or "—",
+        "os": platform.system() + " " + platform.release(),
+        "python": platform.python_version(),
+        "architecture": platform.machine(),
+        "cpu_load_1m": round(load[0], 2) if load else None,
+        "memory_total": mem_total,
+        "memory_available": mem_available,
+        "disk_total": disk.total,
+        "disk_free": disk.free,
+        "process_uptime_seconds": int(time.time() - _SERVER_STARTED),
+        "checked_at": fmt(now()),
+    })
