@@ -105,7 +105,7 @@ def current_user():
     user = None
     uid = session.get("uid")
     if uid:
-        row = fetch_one("SELECT id, username, role, active FROM admin_users WHERE id = ?", (uid,))
+        row = fetch_one("SELECT id, username, role, active, avatar_path FROM admin_users WHERE id = ?", (uid,))
         if row and row["active"]:
             user = row
     g.user = user
