@@ -73,7 +73,7 @@ def collect_summary():
 def analyze(created_by=""):
     api_key = decrypt(get_setting("ai_api_key_enc", "")) or Config.OPENAI_API_KEY
     if not api_key:
-        raise ApiError("مفتاح الذكاء الاصطناعي غير مضبوط. أضفه من صفحة الإعدادات.", 400)
+        raise ApiError("مفتاح الذكاء الاصطناعي غير مضبوط. أضفه من الإعدادات أو اضبط OPENAI_API_KEY في ملف البيئة.", 400)
     model = get_setting("ai_model", "") or Config.OPENAI_MODEL
     summary = collect_summary()
     payload = {
